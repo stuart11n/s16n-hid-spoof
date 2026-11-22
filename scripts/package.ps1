@@ -14,6 +14,7 @@ $stage = Join-Path $root "dist\stage"
 $dist = Join-Path $root "dist"
 $iss = Join-Path $root "installer\s16n-hid-spoof.iss"
 $libDll = Join-Path $root "lib\HIDMaestro.Core.dll"
+$libLicense = Join-Path $root "lib\LICENSE"
 
 if (-not $Version) {
     $sha = (git -C $root rev-parse --short HEAD).Trim()
@@ -24,11 +25,12 @@ function Require-File([string]$Path) {
     if (-not (Test-Path $Path)) { throw "Missing required file: $Path" }
 }
 
-if (-not (Test-Path $libDll)) {
-    Write-Host "Fetching HIDMaestro.Core.dll…"
+if (-not (Test-Path $libDll) -or -not (Test-Path $libLicense)) {
+    Write-Host "Fetching HIDMaestro.Core.dll + LICENSE…"
     & (Join-Path $PSScriptRoot "fetch-hidmaestro.ps1")
 }
 Require-File $libDll
+Require-File $libLicense
 
 if (-not $SkipBuild) {
     Write-Host "Publishing $Version…"
@@ -61,6 +63,8 @@ Copy-Item -Recurse -Force (Join-Path $publish "*") $stage
 Remove-Item -Force (Join-Path $stage "*.pdb") -ErrorAction SilentlyContinue
 Remove-Item -Force (Join-Path $stage "web.config") -ErrorAction SilentlyContinue
 Remove-Item -Force (Join-Path $stage "*.staticwebassets.endpoints.json") -ErrorAction SilentlyContinue
+# MIT notice beside HIDMaestro.Core.dll (even if publish skipped / old output).
+Copy-Item -Force $libLicense (Join-Path $stage "LICENSE")
 # Single-file publish may omit or nest assets; always stage loose Assets from source.
 $assetsDest = Join-Path $stage "Assets"
 if (Test-Path $assetsDest) { Remove-Item -Recurse -Force $assetsDest }

@@ -12,9 +12,14 @@ trap 'rm -rf "$TMP"' EXIT
 URL="https://github.com/hifihedgehog/HIDMaestro/releases/download/${VERSION}/HIDMaestro-${VERSION}.zip"
 echo "Downloading ${URL}"
 curl -fsSL -o "${TMP}/hm.zip" "$URL"
-unzip -jo "${TMP}/hm.zip" "HIDMaestro.Core.dll" -d "$OUT"
+unzip -jo "${TMP}/hm.zip" "HIDMaestro.Core.dll" "LICENSE" -d "$OUT"
 
 DLL="${OUT}/HIDMaestro.Core.dll"
+LICENSE="${OUT}/LICENSE"
+if [[ ! -f "$LICENSE" ]]; then
+  echo "LICENSE not found in release zip." >&2
+  exit 1
+fi
 if command -v sha256sum >/dev/null 2>&1; then
   ACTUAL="$(sha256sum "$DLL" | awk '{print toupper($1)}')"
 elif command -v shasum >/dev/null 2>&1; then
@@ -36,4 +41,5 @@ if [[ "$VERSION" == "v2.1.0" && -n "$ACTUAL" ]]; then
 fi
 
 echo "Wrote ${DLL}"
+echo "Wrote ${LICENSE}"
 [[ -n "$ACTUAL" ]] && echo "SHA-256 ${ACTUAL}"

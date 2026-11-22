@@ -51,6 +51,11 @@
       <HintPath>..\..\lib\HIDMaestro.Core.dll</HintPath>
       <Private>true</Private>
     </Reference>
+    <!-- MIT notice ships beside HIDMaestro.Core.dll (stuart11n/s16n-hid-spoof#1). -->
+    <None Include="..\..\lib\LICENSE" Link="LICENSE" Condition="Exists('..\..\lib\LICENSE')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

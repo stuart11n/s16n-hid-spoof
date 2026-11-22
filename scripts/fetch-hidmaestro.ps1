@@ -53,6 +53,15 @@ try {
 
     Write-Host "Wrote $dest"
     Write-Host "SHA-256 $hash"
+
+    # MIT notice must ship beside the DLL (see stuart11n/s16n-hid-spoof#1).
+    $licenseEntry = $zip.Entries | Where-Object { $_.FullName -eq "LICENSE" } | Select-Object -First 1
+    if (-not $licenseEntry) {
+        throw "LICENSE not found in release zip."
+    }
+    $licenseDest = Join-Path $OutDir "LICENSE"
+    [System.IO.Compression.ZipFileExtensions]::ExtractToFile($licenseEntry, $licenseDest, $true)
+    Write-Host "Wrote $licenseDest"
 } finally {
     $zip.Dispose()
 }
